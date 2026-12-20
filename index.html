@@ -638,6 +638,18 @@ kbd{font-family:var(--display);font-size:12px;background:var(--ink);color:var(--
 </script>
 <script>
 window.__splashBoot = function () {
+// Strict name filter (multilingual). Rude names become a neutral "SoakerNNN".
+const BAD_SUB = ['fuck','fuk','fck','shit','bitch','cunt','nigg','fagg','whore','slut','pussy','penis','vagina','porn','nazi','hitler','kanker','klootzak','mongool','flikker','neuk','tyfus','scheiss','schlampe','hurensohn','fotze','wichser','mierda','puta','cabron','pendejo','joder','putain','merde','salope','connard','encule','batard','сука','бля','хуй','хуи','хуе','пизд','ебат','ебан','мудак','пидор','шлюх','شرموط','قحب','منيوك'];
+const BAD_TOK = ['ass','arse','kut','lul','tit','tits','cum','fag','sex','dick','cock','rape','hoer','tering','cono','نيك','كس','زب','خرا'];
+const squash = w => w.replace(/(.)\1+/gu, '$1');
+const BAD_SUB_SQ = BAD_SUB.map(squash);
+function rudeName(raw) {
+  let n = String(raw).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  n = n.replace(/[0134578@$!|]/g, c => ({ '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '8': 'b', '@': 'a', '$': 's', '!': 'i', '|': 'i' })[c]);
+  const letters = n.replace(/[^\p{L}]/gu, ''), sq = squash(letters);
+  if (BAD_SUB.some((w, i) => letters.includes(w) || sq.includes(BAD_SUB_SQ[i]))) return true;
+  return n.split(/[^\p{L}]+/u).some(tk => tk && (BAD_TOK.includes(tk) || BAD_TOK.includes(squash(tk))));
+}
 /* Poki SDK hooks: do nothing unless the Poki SDK script is loaded (Poki build only). */
 const Poki = {
   sdk() { return window.PokiSDK || null; }, on: false, ready: false,
@@ -887,18 +899,6 @@ const settings = { allies: 3, enemies: 4, fill: 4, diff: 'medium', prim: 'tidal'
   if (['park', 'jungle', 'snow', 'desert', 'random'].includes(s.map)) settings.map = s.map;
   if (Array.isArray(s.ks)) { const v = [...new Set(s.ks.filter(k => KS[k]))]; if (v.length === 3) settings.ks = v; }
 } })();
-// Strict name filter (multilingual). Rude names become a neutral "SoakerNNN".
-const BAD_SUB = ['fuck','fuk','fck','shit','bitch','cunt','nigg','fagg','whore','slut','pussy','penis','vagina','porn','nazi','hitler','kanker','klootzak','mongool','flikker','neuk','tyfus','scheiss','schlampe','hurensohn','fotze','wichser','mierda','puta','cabron','pendejo','joder','putain','merde','salope','connard','encule','batard','сука','бля','хуй','хуи','хуе','пизд','ебат','ебан','мудак','пидор','шлюх','شرموط','قحب','منيوك'];
-const BAD_TOK = ['ass','arse','kut','lul','tit','tits','cum','fag','sex','dick','cock','rape','hoer','tering','cono','نيك','كس','زب','خرا'];
-const squash = w => w.replace(/(.)\1+/gu, '$1');
-const BAD_SUB_SQ = BAD_SUB.map(squash);
-function rudeName(raw) {
-  let n = String(raw).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  n = n.replace(/[0134578@$!|]/g, c => ({ '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '8': 'b', '@': 'a', '$': 's', '!': 'i', '|': 'i' })[c]);
-  const letters = n.replace(/[^\p{L}]/gu, ''), sq = squash(letters);
-  if (BAD_SUB.some((w, i) => letters.includes(w) || sq.includes(BAD_SUB_SQ[i]))) return true;
-  return n.split(/[^\p{L}]+/u).some(tk => tk && (BAD_TOK.includes(tk) || BAD_TOK.includes(squash(tk))));
-}
 function cleanNameRaw(s) { return String(s).replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯﻿]/g, '').trim().slice(0, 14); }
 function cleanName(s) {
   const c = cleanNameRaw(s);
